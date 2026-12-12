@@ -3,21 +3,47 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LearnHub</title>
+
+    <!-- Vue.js -->
     <script src="https://unpkg.com/vue@3"></script>
+
+    <!-- Font Awesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div id="app">
-        <h1>{{ sitename }}</h1>
 
-        <h2>{{ lesson.subject }}</h2>
-        <p>Location: {{ lesson.location }}</p>
-        <p>Price: £{{ lesson.price }}</p>
-        <p>Spaces: {{ lesson.space }}</p>
+        <header>
+            <h1>{{ sitename }}</h1>
+            <p>Learn, Explore and Grow</p>
+        </header>
+
+        <main class="lessons">
+
+            <div class="lesson-card" v-for="lesson in lessons" :key="lesson.id">
+
+                <i :class="['fa-solid', lesson.icon]"></i>
+
+                <h2>{{ lesson.topic }}</h2>
+
+                <p>Location: {{ lesson.location }}</p>
+                <p>Price: £{{ lesson.price }}</p>
+                <p>Available Spaces: {{ lesson.space }}</p>
+
+            </div>
+
+        </main>
+
     </div>
 
     <script src="app.js"></script>
+
 </body>
 </html>
