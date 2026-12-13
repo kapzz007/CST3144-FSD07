@@ -1,22 +1,194 @@
+const API = "https://m01054305-learnhub-backend.onrender.com";
 
 const app = Vue.createApp({
     data() {
         return {
             sitename: "LearnHub - After School Club",
-
-            lessons: [
-                { id: 1, topic: "Mathematics", location: "Hendon", price: 20, space: 5, icon: "fa-calculator" },
-                { id: 2, topic: "Computer Science", location: "Colindale", price: 30, space: 5, icon: "fa-laptop-code" },
-                { id: 3, topic: "Science", location: "Wembley", price: 25, space: 5, icon: "fa-flask" },
-                { id: 4, topic: "English", location: "Finchley", price: 15, space: 5, icon: "fa-book" },
-                { id: 5, topic: "Music", location: "Harrow", price: 35, space: 5, icon: "fa-music" },
-                { id: 6, topic: "Art", location: "Edgware", price: 18, space: 5, icon: "fa-palette" },
-                { id: 7, topic: "Football", location: "Wembley", price: 25, space: 5, icon: "fa-futbol" },
-                { id: 8, topic: "Photography", location: "Camden", price: 40, space: 5, icon: "fa-camera" },
-                { id: 9, topic: "Robotics", location: "Hendon", price: 45, space: 5, icon: "fa-robot" },
-                { id: 10, topic: "Dance", location: "Barnet", price: 22, space: 5, icon: "fa-person" }
-            ]
+            lessons: [],
+            cart: [],
+            sortBy: "topic",
+            sortOrder: "ascending",
+            showCart: false,
+            name: "",
+            phone: "",
+            submitting: false,
+            checkoutLocked: false
         };
+    },
+
+    created() {
+        this.loadLessons();
+    },
+
+    computed: {
+        sortedLessons() {
+            return [...this.lessons].sort((a, b) => {
+                const first = a[this.sortBy];
+                const second = b[this.sortBy];
+
+                const result = typeof first === "string"
+                    ? first.localeCompare(second)
+                    : first - second;
+
+                return this.sortOrder === "ascending"
+                    ? result : -result;
+            });
+        },
+
+        totalPrice() {
+            return this.cart.reduce(
+                (total, lesson) => total + lesson.price, 0
+            );
+        },
+
+        validCheckout() {
+            return /^[A-Za-z]+$/.test(this.name)
+                && /^[0-9]+$/.test(this.phone)
+                && this.cart.length > 0
+                && !this.submitting
+                && !this.checkoutLocked;
+        }
+    },
+
+    methods: {
+        async loadLessons() {
+            try {
+                const response = await fetch(API + "/lessons");
+
+                if (!response.ok) {
+                    throw new Error("Could not load lessons");
+                }
+
+                this.lessons = await response.json();
+            } catch (error) {
+                alert(error.message);
+            }
+        },
+
+        toggleCart() {
+            if (!this.submitting) {
+                this.showCart = !this.showCart;
+            }
+        },
+
+        addToCart(lesson) {
+            if (this.submitting || this.checkoutLocked) return;
+
+            if (lesson.space > 0) {
+                this.cart.push(lesson);
+                lesson.space--;
+            }
+        },
+
+        removeFromCart(index) {
+            if (this.submitting || this.checkoutLocked) return;
+
+            this.cart[index].space++;
+            this.cart.splice(index, 1);
+
+            if (this.cart.length === 0) {
+                this.showCart = false;
+            }
+        },
+
+        async checkout() {
+            if (!this.validCheckout) return;
+
+            this.submitting = true;
+            let orderAttempted = false;
+
+            try {
+                const order = {
+                    name: this.name,
+                    phone: this.phone,
+                    lessonIDs: this.cart.map(lesson => lesson.id),
+                    space: this.cart.length
+                };
+
+                const quantities = {};
+
+                for (const lesson of this.cart) {
+                    quantities[lesson.id] =
+                        (quantities[lesson.id] || 0) + 1;
+                }
+
+                const latestResponse = await fetch(API + "/lessons");
+
+                if (!latestResponse.ok) {
+                    throw new Error("Unable to check availability");
+                }
+
+                const latestLessons = await latestResponse.json();
+                const updates = [];
+
+                for (const id in quantities) {
+                    const lesson = latestLessons.find(
+                        item => item.id === Number(id)
+                    );
+
+                    if (!lesson || lesson.space < quantities[id]) {
+                        throw new Error("Not enough spaces");
+                    }
+
+                    updates.push({
+                        id: Number(id),
+                        space: lesson.space - quantities[id]
+                    });
+                }
+
+                orderAttempted = true;
+
+                const response = await fetch(API + "/orders", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(order)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Order failed");
+                }
+
+                for (const lesson of updates) {
+                    const result = await fetch(
+                        API + "/lessons/" + lesson.id,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                space: lesson.space
+                            })
+                        }
+                    );
+
+                    if (!result.ok) {
+                        throw new Error("Space update failed");
+                    }
+                }
+
+                this.cart = [];
+                this.name = "";
+                this.phone = "";
+                this.showCart = false;
+
+                alert("Order submitted successfully!");
+
+                await this.loadLessons();
+
+            } catch (error) {
+                if (orderAttempted) {
+                    this.checkoutLocked = true;
+                    alert("Check MongoDB before retrying your order.");
+                } else {
+                    alert(error.message);
+                }
+            } finally {
+                this.submitting = false;
+            }
+        }
     }
 });
 
