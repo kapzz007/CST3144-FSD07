@@ -90,7 +90,13 @@
              v-for="lesson in sortedLessons"
              :key="lesson.id">
 
-            <i :class="['fa-solid', lesson.icon]"></i>
+            
+<img v-if="lesson.image"
+     :src="'https://m01054305-learnhub-backend.onrender.com/images/' + lesson.image"
+     :alt="lesson.topic">
+
+<i v-else :class="['fa-solid', lesson.icon]"></i>
+
 
             <h2>{{ lesson.topic }}</h2>
 
