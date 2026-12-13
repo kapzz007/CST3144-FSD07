@@ -8,7 +8,14 @@ const app = Vue.createApp({
             cart: [],
             sortBy: "topic",
             sortOrder: "ascending",
+            
             showCart: false,
+            searchQuery: "",
+            teachers: [],
+            selectedTeacher: "",
+            matchingIDs: null,
+            searchRequest: 0,
+
             name: "",
             phone: "",
             submitting: false,
@@ -16,13 +23,16 @@ const app = Vue.createApp({
         };
     },
 
-    created() {
+    
+        created() {
+            this.loadTeachers();
+
         this.loadLessons();
     },
 
     computed: {
         sortedLessons() {
-            return [...this.lessons].sort((a, b) => {
+            return this.lessons.filter(lesson => this.matchingIDs === null || this.matchingIDs.includes(lesson.id)).sort((a, b) => {
                 const first = a[this.sortBy];
                 const second = b[this.sortBy];
 
@@ -50,7 +60,51 @@ const app = Vue.createApp({
         }
     },
 
+    
     methods: {
+
+        async loadTeachers() {
+            try {
+                const response = await fetch(API + "/teachers");
+
+                if (!response.ok) throw new Error("Teacher loading failed");
+
+                this.teachers = await response.json();
+            } catch (error) {
+                console.error(error);
+            }
+        },
+
+        async applyFilters() {
+            const request = ++this.searchRequest;
+
+            try {
+                const url = API + "/search?q=" +
+                    encodeURIComponent(this.searchQuery) +
+                    "&teacher=" +
+                    encodeURIComponent(this.selectedTeacher);
+
+                const response = await fetch(url);
+
+                if (!response.ok) throw new Error("Search failed");
+
+                const results = await response.json();
+
+                if (request === this.searchRequest) {
+                    this.matchingIDs = results.map(lesson => lesson.id);
+                }
+            } catch (error) {
+                alert(error.message);
+            }
+        },
+
+        resetFilters() {
+            this.searchRequest++;
+            this.searchQuery = "";
+            this.selectedTeacher = "";
+            this.matchingIDs = null;
+        },
+
         async loadLessons() {
             try {
                 const response = await fetch(API + "/lessons");

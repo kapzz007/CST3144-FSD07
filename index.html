@@ -29,7 +29,43 @@
     </header>
 
     <!-- Sorting controls -->
-    <div class="controls" v-if="!showCart">
+    
+<form class="search-panel" v-if="!showCart"
+      @submit.prevent="applyFilters">
+
+    <input type="search"
+           v-model="searchQuery"
+           placeholder="Search lessons..."
+           aria-label="Search lessons">
+
+    <select v-model="selectedTeacher"
+            @change="applyFilters"
+            aria-label="Select teacher">
+
+        <option value="">All Teachers</option>
+
+        <option v-for="teacher in teachers"
+                :key="teacher.id"
+                :value="teacher.id">
+            {{ teacher.firstName }} {{ teacher.lastName }}
+        </option>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+    <button type="button" @click="resetFilters">
+        Reset
+    </button>
+
+</form>
+
+<p class="empty-message"
+   v-if="!showCart && sortedLessons.length === 0">
+    No matching lessons found.
+</p>
+
+<div class="controls" v-if="!showCart">
 
         <label>Sort by:</label>
 
