@@ -236,6 +236,7 @@ const app = Vue.createApp({
 
                 alert("Order submitted successfully!");
 
+                this.resetFilters();
                 await this.loadLessons();
 
             } catch (error) {

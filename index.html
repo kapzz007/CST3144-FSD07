@@ -21,7 +21,7 @@
         <p>Learn, Explore and Grow</p>
 
         <button @click="toggleCart"
-                :disabled="cart.length === 0">
+                :disabled="cart.length === 0 || submitting">
             <i class="fa-solid fa-cart-shopping"></i>
             {{ showCart ? "Back to Lessons" : "Shopping Cart" }}
             ({{ cart.length }})
@@ -110,7 +110,7 @@
             <p>Available Spaces: {{ lesson.space }}</p>
 
             <button @click="addToCart(lesson)"
-                    :disabled="lesson.space === 0">
+                    :disabled="lesson.space <= 0 || submitting || checkoutLocked">
                 Add to Cart
             </button>
 
@@ -131,7 +131,7 @@
             <p>Location: {{ lesson.location }}</p>
             <p>Price: £{{ lesson.price }}</p>
 
-            <button @click="removeFromCart(index)">
+            <button @click="removeFromCart(index)" :disabled="submitting || checkoutLocked">
                 Remove
             </button>
 
@@ -147,6 +147,7 @@
             <input id="name"
                    type="text"
                    v-model="name"
+                   :disabled="submitting || checkoutLocked"
                    autocomplete="name"
                    placeholder="Enter your name">
 
@@ -154,14 +155,16 @@
             <input id="phone"
                    type="tel"
                    v-model="phone"
+                   :disabled="submitting || checkoutLocked"
                    autocomplete="tel"
                    inputmode="numeric"
                    placeholder="Enter phone number">
 
             <button @click="checkout"
                     :disabled="!validCheckout">
-                Checkout
+                {{ submitting ? "Submitting..." : "Checkout" }}
             </button>
+            <p role="alert" v-if="checkoutLocked">Booking could not be confirmed. Check the database before trying again.</p>
 
         </div>
 
