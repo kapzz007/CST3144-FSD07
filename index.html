@@ -71,16 +71,17 @@
 
 <div class="controls" v-if="!showCart">
 
-        <label>Sort by:</label>
+        <label for="sort-by">Sort by:</label>
 
-        <select v-model="sortBy">
+        <select id="sort-by" v-model="sortBy">
             <option value="topic">Subject</option>
             <option value="location">Location</option>
             <option value="price">Price</option>
             <option value="space">Availability</option>
         </select>
 
-        <select v-model="sortOrder">
+        <label for="sort-order">Order:</label>
+        <select id="sort-order" v-model="sortOrder">
             <option value="ascending">Ascending</option>
             <option value="descending">Descending</option>
         </select>
@@ -146,12 +147,15 @@
             <input id="name"
                    type="text"
                    v-model="name"
+                   autocomplete="name"
                    placeholder="Enter your name">
 
             <label for="phone">Phone Number</label>
             <input id="phone"
                    type="tel"
                    v-model="phone"
+                   autocomplete="tel"
+                   inputmode="numeric"
                    placeholder="Enter phone number">
 
             <button @click="checkout"
