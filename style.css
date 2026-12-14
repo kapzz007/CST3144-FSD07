@@ -69,3 +69,5 @@ header {
     object-fit: cover;
     border-radius: 8px;
 }
+
+[v-cloak] { display: none; }

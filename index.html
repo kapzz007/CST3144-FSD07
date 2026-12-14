@@ -60,8 +60,12 @@
 
 </form>
 
+<p class="empty-message" role="status" v-if="!showCart && loadingLessons">Loading lessons...</p>
+<div class="empty-message" v-if="!showCart && lessonError" role="alert">
+    {{ lessonError }} <button @click="loadLessons">Retry</button>
+</div>
 <p class="empty-message"
-   v-if="!showCart && sortedLessons.length === 0">
+   v-if="!showCart && !loadingLessons && !lessonError && sortedLessons.length === 0">
     No matching lessons found.
 </p>
 

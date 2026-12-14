@@ -5,6 +5,8 @@ const app = Vue.createApp({
         return {
             sitename: "LearnHub - After School Club",
             lessons: [],
+            loadingLessons: true,
+            lessonError: "",
             cart: [],
             sortBy: "topic",
             sortOrder: "ascending",
@@ -106,6 +108,8 @@ const app = Vue.createApp({
         },
 
         async loadLessons() {
+            this.loadingLessons = true;
+            this.lessonError = "";
             try {
                 const response = await fetch(API + "/lessons");
 
@@ -115,7 +119,9 @@ const app = Vue.createApp({
 
                 this.lessons = await response.json();
             } catch (error) {
-                alert(error.message);
+                this.lessonError = error.message;
+            } finally {
+                this.loadingLessons = false;
             }
         },
 
